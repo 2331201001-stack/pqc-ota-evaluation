@@ -1,0 +1,3 @@
+numpy
+detools==0.53.1
+dilithium-py
