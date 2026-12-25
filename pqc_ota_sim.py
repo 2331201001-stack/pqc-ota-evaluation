@@ -100,12 +100,12 @@ def tests(trials=200, size=16*1024, c=512):
     return res
 
 # ---------------- analytical cost model ----------------
-CLOCK_HZ = 80e6
-SHA_CYC = 2000          # ASSUMPTION: cycles per SHA-256 compression (measure on target)
+CLOCK_HZ = 64e6         # nRF52840
+SHA_CYC = 5608          # measured on nRF52840 (RIOT software SHA-256)
 comp = lambda n: (n + 9 + 63)//64
 # name: (signature bytes, verify cycles)
 SIGS = {
-  "ML-DSA-44":   (2420, 1_421_623),                 # pqm4 m4f average
+  "ML-DSA-44":   (2420, 3_248_256),                 # measured on nRF52840, PQClean clean
   "SLH-DSA-128s": (7856, 7_471_794),                # pqm4 sphincs-sha2-128s-simple, clean (pre-FIPS 205)
   "LMS-H10-W8":  (1456, (34*128 + 20)*SHA_CYC),     # ESTIMATE from approximate hash count
 }

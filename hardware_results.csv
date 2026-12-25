@@ -1,0 +1,8 @@
+operation,time_us,peak_stack_bytes
+sha256_old,512977,544
+mldsa44_verify,50754,36028
+mldsa44_reject,50732,36036
+patch_decode,845489,1944
+patch_to_flash,11922758,1612
+flash_erase_write,11581040,
+sha256_new,495145,544

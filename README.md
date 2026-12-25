@@ -1,16 +1,22 @@
-# Post-quantum firmware update evaluation
+# OTA update benchmark, nRF52840DK (RIOT 2025.07)
 
-Code and result files for the manuscript.
+Ready binary: otabench_nrf52840dk.elf (5 rounds, starts 20 s after reset, then re-prints results every 60 s).
 
-## Run
-    pip install -r requirements.txt
-    sh download_firmware.sh
-    python pqc_ota_sim.py                 # Merkle cost model (Table 1)
-    python net_sim.py                     # airtime for synthetic sizes
-    python real_fw.py                     # Tasmota delta sizes
-    python patch_ota.py                   # fault injection and airtime
-    (cd wled && python ../wled_fw.py)     # WLED delta sizes, writes wled/wled_firmware.csv
+Output: CSV,round,operation,time_us,peak_stack_bytes,ok   (ok must be 1)
 
-Timing and airtime are analytical estimates, not hardware measurements.
-The two-project airtime table was computed from the CSV files with the model in net_sim.py
-(see two_project_airtime.py).
+Measured: SHA-256 of old image, ML-DSA-44 verify and bad-signature rejection (PQClean "clean" code,
+not the pqm4 m4f code cited in the paper), heatshrink patch decode, patch to flash, flash
+erase+write time, SHA-256 read-back. Test data: tasmota-minimal 14.5.0 -> 14.6.0, throwaway key.
+The flash_erase_write line is part of patch_to_flash, not additional.
+
+## Rebuild
+Needs arm-none-eabi-gcc, `pip install detools==0.53.1 dilithium-py`, and clones of RIOT (tag 2025.07),
+PQClean and detools next to app/. The third-party sources are copied into app/ (see their licences).
+    python gen_vectors.py
+    make -C app RIOTBASE=$PWD/RIOT
+
+## Rebuild note
+Also copy the detools, heatshrink and PQClean ml-dsa-44 sources into app/ (with fips202.c, fips202.h, randombytes.h) and prefix the sha3_* names in fips202.h to avoid a clash with RIOT.
+
+## Status
+Run on an nRF52840DK in FIT IoT-LAB; see hardware_results.csv.
